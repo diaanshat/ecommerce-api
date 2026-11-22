@@ -17,8 +17,8 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained()->cascadeOnDelete();
             $table->string('name',50);
             $table->text('description');
-            $table->decimal('description',10,2);#خانه السعر تقدر تشيل عشر ارقام 8 قبل و 2 بعد 
-            $table->integer('stock');
+            $table->decimal('price',10,2);#خانه السعر تقدر تشيل عشر ارقام 8 قبل و 2 بعد 
+            $table->integer('stock',false,true);
             $table->enum('status',['active','pending']);
             $table->timestamps();
         });
