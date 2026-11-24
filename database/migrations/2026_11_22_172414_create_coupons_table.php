@@ -13,11 +13,12 @@ return new class extends Migration
     {
         Schema::create('coupons', function (Blueprint $table) {
             $table->id();
-            $table->string("code",50);
-            $table->enum("discount_type",['percent','fixed']);
-            $table->decimal("discount_value",10,2);
-            $table->integer("usage_limit");
-            $table->timestamps("expires_at");
+            $table->string('code', 50)->unique(); // كود الخصم (مثل RAMADAN25) ويجب أن يكون فريداً
+            $table->enum('discount_type', ['percent', 'fixed']); // نوع الخصم: نسبة مئوية أو قيمة ثابتة
+            $table->decimal('discount_value', 10, 2); // قيمة الخصم (نسبة مثل 20.00 أو مبلغ مثل 50.00)
+            $table->integer('usage_limit')->nullable(); // الحد الأقصى الكلي لاستخدام الكوبون (nullable تعني غير محدود)
+            $table->integer('used_count')->default(0); // عدد مرات الاستخدام الفعلية حتى الآن (تسهل الفحص)
+            $table->timestamp('expires_at')->nullable(); // تاريخ انتهاء الصلاحية
             $table->timestamps();
         });
     }
