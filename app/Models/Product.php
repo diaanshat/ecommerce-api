@@ -14,7 +14,7 @@ class Product extends Model
         'seller_id',
         'category_id',
         'name',
-        'slug',
+        'product_slug',
         'description',
         'price',
         'stock',
@@ -30,17 +30,17 @@ class Product extends Model
     protected static function booted(): void
     {
         static::creating(function (Product $product) {
-            if (empty($product->slug) && !empty($product->name)) {
+            if (empty($product->product_slug) && !empty($product->name)) {
                 $baseSlug = Str::slug($product->name);
                 $slug = $baseSlug;
                 $counter = 1;
 
-                while (static::where('slug', $slug)->exists()) {
+                while (static::where('product_slug', $slug)->exists()) {
                     $slug = "{$baseSlug}-{$counter}";
                     $counter++;
                 }
 
-                $product->slug = $slug;
+                $product->product_slug = $slug;
             }
         });
     }

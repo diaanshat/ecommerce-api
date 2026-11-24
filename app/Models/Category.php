@@ -11,7 +11,7 @@ class Category extends Model
 
     protected $fillable = [
         'name',
-        'slug',
+        'category_slug',
         'parent_id',
     ];
 

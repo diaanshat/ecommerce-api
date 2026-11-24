@@ -11,7 +11,7 @@ class Seller extends Model
     protected $fillable = [
         'user_id',
         'store_name',
-        'slug',
+        'store_slug',
         'description',
         'logo',
         'status',
