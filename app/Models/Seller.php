@@ -1,8 +1,10 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Seller extends Model
 {
@@ -12,10 +14,27 @@ class Seller extends Model
         'user_id',
         'store_name',
         'store_slug',
-        'description',
         'logo',
-        'status',
+        'description',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Seller $seller) {
+            if (empty($seller->store_slug) && ! empty($seller->store_name)) {
+                $baseSlug = Str::slug($seller->store_name);
+                $slug = $baseSlug;
+                $counter = 1;
+
+                while (static::where('store_slug', $slug)->exists()) {
+                    $slug = "{$baseSlug}-{$counter}";
+                    $counter++;
+                }
+
+                $seller->store_slug = $slug;
+            }
+        });
+    }
 
     public function user()
     {
@@ -27,28 +46,10 @@ class Seller extends Model
         return $this->hasMany(Product::class);
     }
 
-    public function orders()
-    {
-        return $this->hasMany(Order::class);
-    }
-
-    public function orderSellers()
-    {
-        return $this->hasMany(OrderSeller::class);
-    }
-
     public function sharedOrders()
     {
         return $this->belongsToMany(Order::class, 'order_seller')
-            ->withPivot(['total_amount', 'status']);
-    }
-    public function reviews()
-    {
-        return $this->hasManyThrough(Review::class, Product::class);
-    }
-
-    public function orderItems()
-    {
-        return $this->hasManyThrough(OrderItem::class, Product::class);
+            ->withPivot(['total_amount', 'status'])
+            ->withTimestamps();
     }
 }

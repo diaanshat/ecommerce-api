@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId("user_id")->unique()->constrained()->cascadeOnDelete();
             $table->string('store_name',100);
+            $table->string('store_slug',100);
             $table->text('description');
             $table->string('logo',255);
             $table->enum('status',['active','pending']);
