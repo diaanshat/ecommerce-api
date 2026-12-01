@@ -9,6 +9,8 @@ use App\Http\Resources\SellerResource;
 use App\Models\Seller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class SellerController extends Controller
@@ -41,15 +43,23 @@ class SellerController extends Controller
     public function store(StoreSellerRequest $request): JsonResponse
     {
         Gate::authorize('create', Seller::class);
-        // في دالة store() داخل SellerController
+
         $data = $request->validated();
 
         if ($request->hasFile('logo')) {
             $data['logo'] = $request->file('logo')->store('sellers/logos', 'public');
         }
 
-        $seller = $request->user()->seller()->create($data);
-        $seller = $request->user()->seller()->create($request->validated());
+        $user = $request->user();
+
+        $seller = DB::transaction(function () use ($user, $data) {
+            $seller = $user->seller()->create($data);
+
+            $user->role = 'seller';
+            $user->save();
+
+            return $seller;
+        });
 
         return response()->json([
             'message' => 'Seller profile created successfully.',

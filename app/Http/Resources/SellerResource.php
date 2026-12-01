@@ -12,7 +12,7 @@ class SellerResource extends JsonResource
         return [
             'id' => $this->id,
             'store_name' => $this->store_name,
-            'store_slug' => $this->slug,
+            'store_slug' => $this->store_slug,
             'description' => $this->description,
             'owner' => new UserResource($this->whenLoaded('user')),
             'created_at' => $this->created_at?->toISOString(),

@@ -52,4 +52,8 @@ class Seller extends Model
             ->withPivot(['total_amount', 'status'])
             ->withTimestamps();
     }
+    public function coupons()
+    {
+        return $this->hasMany(Coupon::class);
+    }
 }

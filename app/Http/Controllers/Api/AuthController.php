@@ -17,7 +17,7 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $data['role'] = $data['role'] ?? 'customer';#يعني لو فيه قيمه للرول يبقا تمام سيبها زي ماهي ولو لا حطها بكاستمر
+        $data['role'] = $data['role'] ?? 'customer'; #يعني لو فيه قيمه للرول يبقا تمام سيبها زي ماهي ولو لا حطها بكاستمر
 
         $user = User::create($data);
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -31,13 +31,15 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        if (! Auth::attempt($request->validated())) {
+        if (! Auth::attempt($request->only('email', 'password'))) {
             return response()->json([
                 'message' => 'Invalid credentials.',
             ], 401);
         }
 
-        $user = User::where('email', $request->email)->firstOrFail();
+        $user = Auth::user();
+        // $token = $user->createToken('auth_token')->plainTextToken;
+        // $user=$request->user();
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([

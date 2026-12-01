@@ -65,16 +65,16 @@ class SellerPolicy
     // }
     public function create(User $user): bool
     {
-        return $user->isSeller() && ! $user->seller()->exists();
+        return true;
     }
 
     public function update(User $user, Seller $seller): bool
     {
-        return $user->isSeller() && $seller->user_id === $user->id;
+        return $seller->user_id === $user->id;
     }
 
     public function delete(User $user, Seller $seller): bool
     {
-        return $user->isAdmin();
+        return $user->isAdmin() || $seller->user_id === $user->id ;
     }
 }
