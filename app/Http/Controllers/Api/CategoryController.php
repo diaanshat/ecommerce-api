@@ -28,7 +28,7 @@ class CategoryController extends Controller
     {
         // Gate::authorize('viewAny', Category::class);
 
-        $category->load(['parent', 'children']);
+        $category->load(['parent', 'children']);  //الكاتيجوري مبعوته جاهزه لود دي بتستخدم لما تكون الكاتيجوي جاهزه وعايز اضيف عليها 
 
         return new CategoryResource($category);
     }
@@ -60,6 +60,7 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): JsonResponse
     {
+        //مينفعش ندمر كاتيجوري ليها فئات جواها او فيها منتجات
         Gate::authorize('delete', $category);
 
         if ($category->children()->exists() || $category->products()->exists()) {

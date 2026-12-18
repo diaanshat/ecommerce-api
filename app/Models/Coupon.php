@@ -10,7 +10,16 @@ class Coupon extends Model
 {
     use HasFactory;
 
+    // protected $fillable = [
+    //     'code',
+    //     'discount_type',
+    //     'discount_value',
+    //     'usage_limit',
+    //     'used_count',
+    //     'expires_at',
+    // ];
     protected $fillable = [
+        'seller_id',
         'code',
         'discount_type',
         'discount_value',
@@ -19,6 +28,15 @@ class Coupon extends Model
         'expires_at',
     ];
 
+    public function seller()
+    {
+        return $this->belongsTo(Seller::class);
+    }
+
+    public function isPlatformCoupon(): bool
+    {
+        return is_null($this->seller_id);
+    }
     // لضمان التعامل مع التواريخ كـ Carbon Instances بشكل تلقائي
     protected $casts = [
         'discount_value' => 'decimal:2',

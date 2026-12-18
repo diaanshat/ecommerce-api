@@ -21,9 +21,7 @@ class CouponController extends Controller
 
         $user = $request->user();
 
-        $query = $user->isAdmin()
-            ? Coupon::with('seller')
-            : $user->seller->coupons();
+        $query = $user->isAdmin() ? Coupon::with('seller') : $user->seller->coupons();
 
         return CouponResource::collection($query->latest()->paginate(15));
     }

@@ -11,13 +11,20 @@ class Order extends Model
 
     protected $fillable = [
         'user_id',
-        'seller_id',
         'shipping_address_id',
-        'status',
+        'coupon_id',
+        'subtotal',
+        'discount_amount',
         'total_amount',
-        'payment_method',
-        'payment_status',
+        'status',
     ];
+
+    public function sellers()
+    {
+        return $this->belongsToMany(Seller::class, 'order_seller')
+            ->withPivot(['total_amount', 'status'])
+            ->withTimestamps();
+    }
 
     protected $casts = [
         'total_amount' => 'decimal:2',
@@ -28,10 +35,10 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function seller()
-    {
-        return $this->belongsTo(Seller::class);
-    }
+    // public function seller()
+    // {
+    //     return $this->belongsTo(Seller::class);
+    // }
 
     public function shippingAddress()
     {
