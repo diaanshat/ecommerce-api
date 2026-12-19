@@ -15,9 +15,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('seller_id')->constrained()->cascadeOnDelete();
             $table->foreignId('category_id')->constrained()->cascadeOnDelete();
-            $table->string('name',50);
-            $table->string('product_slug',50)->nullable();
-            $table->text('description');
+            $table->string('name',200);
+            $table->string('product_slug',220)->nullable()->unique();
+            $table->string('image',50)->nullable();
+            $table->text('description')->nullable();
             $table->decimal('price',10,2);#خانه السعر تقدر تشيل عشر ارقام 8 قبل و 2 بعد 
             $table->integer('stock',false,true);
             $table->enum('status',['active','pending']);

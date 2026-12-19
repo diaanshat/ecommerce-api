@@ -35,7 +35,7 @@ class SellerController extends Controller
 
     public function show(Seller $seller): SellerResource
     {
-        $seller->load('user');
+        // $seller->load('user');
 
         return new SellerResource($seller);
     }
@@ -81,7 +81,7 @@ class SellerController extends Controller
         }
 
         $seller->update($data);
-        $seller->update($request->validated());
+        // $seller->update($request->validated());
 
         return response()->json([
             'message' => 'Seller profile updated successfully.',

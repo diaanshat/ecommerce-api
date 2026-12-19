@@ -21,9 +21,44 @@ class CouponController extends Controller
 
         $user = $request->user();
 
-        $query = $user->isAdmin() ? Coupon::with('seller') : $user->seller->coupons();
+        if ($user->isAdmin()) {
+            $query = Coupon::with('seller');
+        } else {
+            $seller = $user->seller;
+            if (! $seller) {
+                abort(403, 'Seller profile not found.');
+            }
+
+            $query = $seller->coupons();
+        }
 
         return CouponResource::collection($query->latest()->paginate(15));
+    }
+
+    public function store(StoreCouponRequest $request): JsonResponse
+    {
+        Gate::authorize('create', Coupon::class);
+
+        $data = $request->validated();
+        $user = $request->user();
+
+        if ($user->isSeller()) {
+            $seller = $user->seller;
+            if (! $seller) {
+                abort(403, 'Seller profile not found.');
+            }
+
+            $data['seller_id'] = $seller->id;
+        } else {
+            $data['seller_id'] = null;
+        }
+
+        $coupon = Coupon::create($data);
+
+        return response()->json([
+            'message' => 'Coupon created successfully.',
+            'data' => new CouponResource($coupon),
+        ], 201);
     }
 
     public function show(Coupon $coupon): CouponResource
@@ -35,22 +70,6 @@ class CouponController extends Controller
         return new CouponResource($coupon);
     }
 
-    public function store(StoreCouponRequest $request): JsonResponse
-    {
-        Gate::authorize('create', Coupon::class);
-
-        $data = $request->validated();
-        $user = $request->user();
-
-        $data['seller_id'] = $user->isSeller() ? $user->seller->id : null;
-
-        $coupon = Coupon::create($data);
-
-        return response()->json([
-            'message' => 'Coupon created successfully.',
-            'data' => new CouponResource($coupon),
-        ], 201);
-    }
 
     public function update(UpdateCouponRequest $request, Coupon $coupon): JsonResponse
     {
@@ -86,10 +105,12 @@ class CouponController extends Controller
             ], 422);
         }
 
-        if ($coupon->seller_id && $request->filled('seller_id') && $request->integer('seller_id') !== $coupon->seller_id) {
-            return response()->json([
-                'message' => 'This coupon is only valid for a specific store.',
-            ], 422);
+        if ($coupon->seller_id !== null) {
+            if (! $request->filled('seller_id') || $request->integer('seller_id') !== $coupon->seller_id) {
+                return response()->json([
+                    'message' => 'This coupon is only valid for a specific store.',
+                ], 422);
+            }
         }
 
         $total = (float) $request->input('total');

@@ -16,8 +16,9 @@ class UpdateAddressRequest extends FormRequest
         return [
             'country' => ['sometimes', 'required', 'string', 'max:100'],
             'city' => ['sometimes', 'required', 'string', 'max:100'],
-            'street' => ['sometimes', 'required', 'string', 'max:255'],
-            'postal_code' => ['nullable', 'string', 'max:20'],
+            'governorate' => ['sometimes', 'required', 'string', 'max:40'],
+            'street' => ['sometimes', 'required', 'string', 'max:50'],
+            'address_details' =>[ 'required','string', 'max:255'],
             'phone' => ['sometimes', 'required', 'string', 'max:20'],
             'is_default' => ['sometimes', 'boolean'],
         ];

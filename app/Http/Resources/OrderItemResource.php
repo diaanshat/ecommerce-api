@@ -10,7 +10,7 @@ class OrderItemResource extends JsonResource
             'id' => $this->id,
             'product_id' => $this->product_id,
             'product_name' => $this->whenLoaded('product', fn () => $this->product->name),
-            'product_slug' => $this->whenLoaded('product', fn () => $this->product->slug),
+            'product_slug' => $this->whenLoaded('product', fn () => $this->product->product_slug),
             'price' => (float) $this->price,
             'quantity' => $this->quantity,
             'subtotal' => (float) $this->subtotal,

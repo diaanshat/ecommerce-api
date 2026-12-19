@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Payment\ProcessPaymentRequest;
 use App\Http\Resources\PaymentResource;
 use App\Models\Order;
+use App\Models\Payment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -26,44 +27,58 @@ class PaymentController extends Controller
 
     public function pay(ProcessPaymentRequest $request, Order $order): JsonResponse
     {
-        Gate::authorize('view', $order);
+        Gate::authorize('pay', $order);
 
-        if ($order->status === 'cancelled') {
-            return response()->json([
-                'message' => 'Cannot pay for a cancelled order.',
-            ], 422);
-        }
+        return DB::transaction(function () use ($request, $order) {
+            // قفل صف الأوردر أولاً (نفس ترتيب OrderService::cancelOrder لمنع Deadlock)
+            $lockedOrder = Order::where('id', $order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $payment = $order->payment;
+            if ($lockedOrder->status === 'cancelled') {
+                return response()->json([
+                    'message' => 'Cannot pay for a cancelled order.',
+                ], 422);
+            }
 
-        if (! $payment) {
-            return response()->json([
-                'message' => 'Payment record not found.',
-            ], 404);
-        }
+            // قفل صف الدفع نفسه لمنع الدفع المزدوج عند تزامن طلبين
+            $payment = Payment::where('order_id', $lockedOrder->id)
+                ->lockForUpdate()
+                ->first();
 
-        if ($payment->status === 'paid') {
-            return response()->json([
-                'message' => 'This order has already been paid.',
-                'data' => new PaymentResource($payment),
-            ], 422);
-        }
+            if (! $payment) {
+                return response()->json([
+                    'message' => 'Payment record not found.',
+                ], 404);
+            }
 
-        DB::transaction(function () use ($request, $order, $payment) {
+            if ($payment->status === 'paid') {
+                return response()->json([
+                    'message' => 'This order has already been paid.',
+                    'data' => new PaymentResource($payment),
+                ], 422);
+            }
+
+            if ($payment->status === 'cancelled') {
+                return response()->json([
+                    'message' => 'This payment has been cancelled.',
+                ], 422);
+            }
+
             $payment->update([
                 'status' => 'paid',
                 'paid_at' => now(),
-                'transaction_id' => $request->input('transaction_id') ?? 'TXN-' . strtoupper(Str::random(12)),
+                'transaction_id' => $request->input('transaction_id') ?? 'TXN-'.strtoupper(Str::random(12)),
             ]);
 
-            if ($order->status === 'pending') {
-                $order->update(['status' => 'processing']);
+            if ($lockedOrder->status === 'pending') {
+                $lockedOrder->update(['status' => 'processing']);
             }
-        });
 
-        return response()->json([
-            'message' => 'Payment confirmed successfully.',
-            'data' => new PaymentResource($payment->fresh()),
-        ]);
+            return response()->json([
+                'message' => 'Payment confirmed successfully.',
+                'data' => new PaymentResource($payment->fresh()),
+            ]);
+        }, 3);
     }
 }

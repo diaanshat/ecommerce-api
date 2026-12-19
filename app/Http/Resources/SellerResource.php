@@ -13,7 +13,9 @@ class SellerResource extends JsonResource
             'id' => $this->id,
             'store_name' => $this->store_name,
             'store_slug' => $this->store_slug,
+            'logo' => $this->logo ? asset('storage/'.$this->logo) : null,
             'description' => $this->description,
+            'status' => $this->status,
             'owner' => new UserResource($this->whenLoaded('user')),
             'created_at' => $this->created_at?->toISOString(),
         ];

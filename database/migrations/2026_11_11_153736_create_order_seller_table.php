@@ -16,6 +16,8 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained()->cascadeOnDelete();
             $table->foreignId('seller_id')->constrained()->cascadeOnDelete();
             $table->decimal('total_amount',10,2);
+            $table->enum('status',['pending','processing','shipped','delivered','cancelled'])->default('pending');
+            $table->unique('order_id','seller_id');
             $table->timestamps();
         });
     }

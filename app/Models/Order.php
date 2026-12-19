@@ -16,7 +16,8 @@ class Order extends Model
         'subtotal',
         'discount_amount',
         'total_amount',
-        'status',
+        'idempotency_key',
+        'status'
     ];
 
     public function sellers()
@@ -27,7 +28,9 @@ class Order extends Model
     }
 
     protected $casts = [
-        'total_amount' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
+        'subtotal' => 'decimal:2',
+        'total_amount' => 'decimal:2'
     ];
 
     public function user()
@@ -63,5 +66,9 @@ class Order extends Model
     public function shipment()
     {
         return $this->hasOne(Shipment::class);
+    }
+    public function coupon()
+    {
+        return $this->belongsTo(Coupon::class);
     }
 }

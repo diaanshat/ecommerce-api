@@ -7,13 +7,17 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class PaymentResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'order_id' => $this->order_id,
+            'amount' => (float) $this->amount,
+            'payment_gateway' => $this->payment_gateway,
+            'transaction_id' => $this->transaction_id,
+            'status' => $this->status,
+            'paid_at' => $this->paid_at?->toISOString(),
+            'created_at' => $this->created_at?->toISOString(),
+        ];
     }
 }

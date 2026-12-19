@@ -10,8 +10,8 @@ use App\Http\Controllers\Api\SellerController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
@@ -20,7 +20,7 @@ Route::prefix('auth')->group(function () {
 });
 // مسارات عامة (Public)
 Route::get('/products', [ProductController::class, 'index']);
-Route::get('/products/{product:slug}', [ProductController::class, 'show']);
+Route::get('/products/{product:product_slug}', [ProductController::class, 'show']);
 
 
 Route::get('/categories', [CategoryController::class, 'index']);
@@ -45,7 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/products/{product:product_slug}', [ProductController::class, 'destroy']);
 
 
-    Route::post('/coupons/check', [CouponController::class, 'check']);
+    Route::post('/coupons/check', [CouponController::class, 'check'])->middleware('throttle:10,1');
     Route::apiResource('coupons', CouponController::class);
 
     Route::get('/orders', [OrderController::class, 'index']);

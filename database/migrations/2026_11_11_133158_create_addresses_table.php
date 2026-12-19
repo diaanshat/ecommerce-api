@@ -14,10 +14,12 @@ return new class extends Migration
         Schema::create('addresses', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('phone',20);
             $table->string('city',40);
+            $table->string('street',40);
             $table->string('governorate',40);
             $table->text('address_details');
-            $table->boolean('is_default');
+            $table->boolean('is_default')->default(false);
             $table->timestamps();
         });
     }

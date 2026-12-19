@@ -13,13 +13,15 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('seller_id')->constrained()->cascadeOnDelete();
-            $table->enum('status',['pending','paid','shipped','delivered','canceled']);
-            $table->integer('total_amount');
-            $table->foreignId('shipping_address_id')->constrained('addresses','id')->cascadeOnDelete();
-            $table->string('payment_method',50);
-            $table->enum('payment_status',['pending','paid','faild']);
+            $table->foreignId('user_id')->constrained()->restrictOnDelete();
+            $table->foreignId('shipping_address_id')->constrained('addresses')->restrictOnDelete();
+            $table->foreignId('coupon_id')->nullable()->constrained()->nullOnDelete();
+            $table->decimal('subtotal', 10, 2);
+            $table->decimal('discount_amount', 10, 2)->default(0);
+            $table->decimal('total_amount', 10, 2);
+            $table->enum('status', ['pending', 'processing', 'completed', 'cancelled'])
+                ->default('pending')
+                ->index();
             $table->timestamps();
         });
     }

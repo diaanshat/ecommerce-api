@@ -13,12 +13,14 @@ return new class extends Migration
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
-            // $table->integer("amount");
-            $table->decimal("amount",10,2);
-            $table->string("payment_gateway");
-            $table->string('transaction_id');
-            $table->string("status",20);
+            $table->foreignId('order_id')->unique()->constrained()->restrictOnDelete();
+            $table->decimal('amount', 10, 2);
+            $table->string('payment_gateway', 30);
+            $table->string('transaction_id', 100)->nullable()->unique();
+            $table->enum('status', ['pending', 'paid', 'failed', 'cancelled'])
+                ->default('pending')
+                ->index();
+            $table->timestamp('paid_at')->nullable();
             $table->timestamps();
         });
     }

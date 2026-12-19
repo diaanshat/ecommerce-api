@@ -14,10 +14,10 @@ return new class extends Migration
         Schema::create('sellers', function (Blueprint $table) {
             $table->id();
             $table->foreignId("user_id")->unique()->constrained()->cascadeOnDelete();
-            $table->string('store_name',100);
-            $table->string('store_slug',100);
-            $table->text('description');
-            $table->string('logo',255);
+            $table->string('store_name',150)->unique();
+            $table->string('store_slug',180)->unique();
+            $table->text('description')->nullable();
+            $table->string('logo',255)->nullable();
             $table->enum('status',['active','pending']);
             $table->timestamps();
         });
