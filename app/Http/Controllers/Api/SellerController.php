@@ -42,7 +42,19 @@ class SellerController extends Controller
 
     public function store(StoreSellerRequest $request): JsonResponse
     {
+        $user = $request->user();
+        if ($user->seller()->exists()) {
+            return response()->json([
+                'message' => 'You already have a seller profile.',
+            ], 422);
+        }
         Gate::authorize('create', Seller::class);
+        $user = $request->user();
+        if ($user->seller()->exists()) {
+            return response()->json([
+                'message' => 'You already have a seller profile.',
+            ], 422);
+        }
 
         $data = $request->validated();
 
@@ -50,13 +62,13 @@ class SellerController extends Controller
             $data['logo'] = $request->file('logo')->store('sellers/logos', 'public');
         }
 
-        $user = $request->user();
-
         $seller = DB::transaction(function () use ($user, $data) {
             $seller = $user->seller()->create($data);
 
-            $user->role = 'seller';
-            $user->save();
+            if ($user->isCustomer()) {
+                $user->role = 'seller';
+                $user->save();
+            }
 
             return $seller;
         });

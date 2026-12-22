@@ -16,7 +16,7 @@ class PaymentController extends Controller
 {
     public function show(Order $order): PaymentResource
     {
-        Gate::authorize('view', $order);
+        Gate::authorize('viewPayment', $order);
 
         if (! $order->payment) {
             abort(404, 'Payment record not found for this order.');

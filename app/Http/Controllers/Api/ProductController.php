@@ -29,17 +29,17 @@ class ProductController extends Controller
                         ->orWhere('description', 'like', "%{$search}%");
                 });
             })
-            ->when($request->filled('category_id'), fn ($q) => $q->where('category_id', $request->integer('category_id')))
-            ->when($request->filled('seller_id'), fn ($q) => $q->where('seller_id', $request->integer('seller_id')))
-            ->when($request->filled('min_price'), fn ($q) => $q->where('price', '>=', $request->float('min_price')))
-            ->when($request->filled('max_price'), fn ($q) => $q->where('price', '<=', $request->float('max_price')))
+            ->when($request->filled('category_id'), fn($q) => $q->where('category_id', $request->integer('category_id')))
+            ->when($request->filled('seller_id'), fn($q) => $q->where('seller_id', $request->integer('seller_id')))
+            ->when($request->filled('min_price'), fn($q) => $q->where('price', '>=', $request->float('min_price')))
+            ->when($request->filled('max_price'), fn($q) => $q->where('price', '<=', $request->float('max_price')))
             ->when($request->input('sort'), function ($query, $sort) {
                 match ($sort) {
                     'price_asc' => $query->orderBy('price', 'asc'),
                     'price_desc' => $query->orderBy('price', 'desc'),
                     default => $query->latest(),
                 };
-            }, fn ($query) => $query->latest())
+            }, fn($query) => $query->latest())
             ->paginate(15);
 
         return ProductResource::collection($products);
@@ -85,13 +85,18 @@ class ProductController extends Controller
     {
         Gate::authorize('create', Product::class);
 
+        $seller = $request->user()->seller;
+        if (! $seller) {
+            abort(403, 'You must have a seller profile to create products.');
+        }
+
         $data = $request->validated();
 
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('products', 'public');
         }
 
-        $product = $request->user()->seller->products()->create($data);
+        $product = $seller->products()->create($data);
         $product->load(['seller', 'category']);
 
         return response()->json([
@@ -99,7 +104,6 @@ class ProductController extends Controller
             'data' => new ProductResource($product),
         ], 201);
     }
-
     public function update(UpdateProductRequest $request, Product $product): JsonResponse
     {
         Gate::authorize('update', $product);

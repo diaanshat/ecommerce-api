@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CouponController;
@@ -61,4 +62,6 @@ Route::middleware('auth:sanctum')->group(function () {
     // مسارات الدفع
     Route::get('/orders/{order}/payment', [PaymentController::class, 'show']);
     Route::post('/orders/{order}/pay', [PaymentController::class, 'pay']);
+
+    Route::apiResource('addresses', AddressController::class);
 });

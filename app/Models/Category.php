@@ -19,12 +19,19 @@ class Category extends Model
     protected static function booted(): void
     {
         static::creating(function (Category $cat) {
-            if (empty($cat->category_slug) && !empty($cat->name)) {
-                $baseSlug = Str::slug($cat->name);
+            if (empty($cat->category_slug) && ! empty($cat->name)) {
+                $cleaned = preg_replace('/\p{M}+/u', '', $cat->name) ?? '';
+                $baseSlug = preg_replace('/[^\p{L}\p{N}]+/u', '-', $cleaned) ?? '';
+                $baseSlug = mb_strtolower(trim($baseSlug, '-'), 'UTF-8');
+
+                if ($baseSlug === '') {
+                    $baseSlug = Str::lower(Str::random(8));
+                }
+
+                $baseSlug = rtrim(mb_substr($baseSlug, 0, 150, 'UTF-8'), '-');
                 $slug = $baseSlug;
                 $counter = 1;
 
-                // هنا كان الغلط - غيرتها لـ category_slug
                 while (static::where('category_slug', $slug)->exists()) {
                     $slug = "{$baseSlug}-{$counter}";
                     $counter++;

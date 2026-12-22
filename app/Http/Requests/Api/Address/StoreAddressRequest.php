@@ -15,8 +15,8 @@ class StoreAddressRequest extends FormRequest
     {
         return [
             'country' => ['required', 'string', 'max:100'],
-            'governorate' => ['sometimes', 'required', 'string', 'max:40'],
             'city' => ['required', 'string', 'max:100'],
+            'governorate' => ['sometimes', 'required', 'string', 'max:40'],
             'street' => ['required', 'string', 'max:50'],
             'address_details'=>[ 'required','string', 'max:255'],
             'phone' => ['required', 'string', 'max:20'],

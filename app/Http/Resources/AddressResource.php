@@ -14,8 +14,8 @@ class AddressResource extends JsonResource
             'country' => $this->country,
             'city' => $this->city,
             'street' => $this->street,
-            'postal_code' => $this->postal_code,
             'phone' => $this->phone,
+            'governorate' => $this->governorate,
             'is_default' => (bool) $this->is_default,
             'created_at' => $this->created_at?->toISOString(),
         ];

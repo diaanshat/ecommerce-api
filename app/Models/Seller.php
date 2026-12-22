@@ -17,12 +17,19 @@ class Seller extends Model
         'logo',
         'description',
     ];
-
     protected static function booted(): void
     {
         static::creating(function (Seller $seller) {
             if (empty($seller->store_slug) && ! empty($seller->store_name)) {
-                $baseSlug = Str::slug($seller->store_name);
+                $cleaned = preg_replace('/\p{M}+/u', '', $seller->store_name) ?? '';
+                $baseSlug = preg_replace('/[^\p{L}\p{N}]+/u', '-', $cleaned) ?? '';
+                $baseSlug = mb_strtolower(trim($baseSlug, '-'), 'UTF-8');
+
+                if ($baseSlug === '') {
+                    $baseSlug = Str::lower(Str::random(8));
+                }
+
+                $baseSlug = rtrim(mb_substr($baseSlug, 0, 150, 'UTF-8'), '-');
                 $slug = $baseSlug;
                 $counter = 1;
 

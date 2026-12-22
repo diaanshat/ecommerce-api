@@ -14,8 +14,9 @@ return new class extends Migration
         Schema::create('addresses', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('country',50);
             $table->string('phone',20);
-            $table->string('city',40);
+            $table->string('city',100);
             $table->string('street',40);
             $table->string('governorate',40);
             $table->text('address_details');

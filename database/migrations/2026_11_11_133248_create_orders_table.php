@@ -22,6 +22,8 @@ return new class extends Migration
             $table->enum('status', ['pending', 'processing', 'completed', 'cancelled'])
                 ->default('pending')
                 ->index();
+            $table->string('idempotency_key', 100)->nullable();
+            $table->unique(['user_id', 'idempotency_key']);
             $table->timestamps();
         });
     }

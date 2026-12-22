@@ -30,8 +30,16 @@ class Product extends Model
     protected static function booted(): void
     {
         static::creating(function (Product $product) {
-            if (empty($product->product_slug) && !empty($product->name)) {
-                $baseSlug = Str::slug($product->name);
+            if (empty($product->product_slug) && ! empty($product->name)) {
+                $cleaned = preg_replace('/\p{M}+/u', '', $product->name) ?? '';
+                $baseSlug = preg_replace('/[^\p{L}\p{N}]+/u', '-', $cleaned) ?? '';
+                $baseSlug = mb_strtolower(trim($baseSlug, '-'), 'UTF-8');
+
+                if ($baseSlug === '') {
+                    $baseSlug = Str::lower(Str::random(8));
+                }
+
+                $baseSlug = rtrim(mb_substr($baseSlug, 0, 190, 'UTF-8'), '-');
                 $slug = $baseSlug;
                 $counter = 1;
 

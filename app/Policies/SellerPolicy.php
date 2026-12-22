@@ -8,64 +8,11 @@ use Illuminate\Auth\Access\Response;
 
 class SellerPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
-    // public function viewAny(User $user): bool
-    // {
-    //     return false;
-    // }
 
-    // /**
-    //  * Determine whether the user can view the model.
-    //  */
-    // public function view(User $user, Seller $seller): bool
-    // {
-    //     return false;
-    // }
-
-    // /**
-    //  * Determine whether the user can create models.
-    //  */
-    // public function create(User $user): bool
-    // {
-    //     return false;
-    // }
-
-    // /**
-    //  * Determine whether the user can update the model.
-    //  */
-    // public function update(User $user, Seller $seller): bool
-    // {
-    //     return false;
-    // }
-
-    // /**
-    //  * Determine whether the user can delete the model.
-    //  */
-    // public function delete(User $user, Seller $seller): bool
-    // {
-    //     return false;
-    // }
-
-    // /**
-    //  * Determine whether the user can restore the model.
-    //  */
-    // public function restore(User $user, Seller $seller): bool
-    // {
-    //     return false;
-    // }
-
-    // /**
-    //  * Determine whether the user can permanently delete the model.
-    //  */
-    // public function forceDelete(User $user, Seller $seller): bool
-    // {
-    //     return false;
-    // }
     public function create(User $user): bool
     {
-        return true;
+        return $user->isSeller()
+            && $user->seller?->status === 'active';
     }
 
     public function update(User $user, Seller $seller): bool
@@ -75,6 +22,6 @@ class SellerPolicy
 
     public function delete(User $user, Seller $seller): bool
     {
-        return $user->isAdmin() || $seller->user_id === $user->id ;
+        return $user->isAdmin() || $seller->user_id === $user->id;
     }
 }

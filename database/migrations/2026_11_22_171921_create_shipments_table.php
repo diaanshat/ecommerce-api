@@ -14,9 +14,9 @@ return new class extends Migration
     Schema::create('shipments', function (Blueprint $table) {
         $table->id();
         $table->foreignId('order_id')->unique()->constrained()->cascadeOnDelete();
-        $table->string('carrier', 50);
+        $table->string('shipping_company', 50);
         $table->string('tracking_number', 100)->nullable();
-        $table->string('status', 20)->default('pending');
+        $table->enum('status',['pending', 'shipped', 'in_transit', 'delivered', 'returned'])->default('pending');
         $table->timestamp('shipped_at')->nullable();
         $table->timestamp('delivered_at')->nullable();
         $table->timestamps();

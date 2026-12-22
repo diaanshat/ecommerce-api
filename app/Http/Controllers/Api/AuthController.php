@@ -17,7 +17,7 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $data['role'] = $data['role'] ?? 'customer'; #يعني لو فيه قيمه للرول يبقا تمام سيبها زي ماهي ولو لا حطها بكاستمر
+        // $data['role'] = $data['role'] ?? 'customer'; #يعني لو فيه قيمه للرول يبقا تمام سيبها زي ماهي ولو لا حطها بكاستمر
 
         $user = User::create($data);
         $token = $user->createToken('auth_token')->plainTextToken;

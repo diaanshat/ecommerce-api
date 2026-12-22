@@ -15,12 +15,12 @@ class UpdateProductRequest extends FormRequest
     {
         return [
             'category_id' => ['sometimes', 'required', 'integer', 'exists:categories,id'],
-            'name' => ['sometimes', 'required', 'string', 'max:50'],
+            'name' => ['sometimes', 'required', 'string', 'max:100'],
             'description' => ['nullable', 'string'],
             'price' => ['sometimes', 'required', 'numeric', 'min:0.01'],
             'stock' => ['sometimes', 'required', 'integer', 'min:0'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'status' => ['sometimes', 'string', 'in:active,inactive'],
+            'status' => ['sometimes', 'string', 'in:active,inactive,pending'],
         ];
     }
 }
